@@ -1,0 +1,5 @@
+interface:
+  display_name: "Context Organizer"
+  short_description: "Создание и проверка контекстного слоя агента"
+  brand_color: "#DB303D"
+  default_prompt: "Покажи, как организовать контекст для моей задачи. Объясни каждый пункт простыми словами; пока ничего не меняй."
