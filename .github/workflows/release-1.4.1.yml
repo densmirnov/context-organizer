@@ -1,0 +1,44 @@
+name: Verify and publish Context Organizer 1.4.1
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - dist/context-organizer-v1.4.1.zip
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.repository == 'densmirnov/context-organizer' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the versioned distribution
+        run: |
+          set -eu
+          grep -q '^  version: "1.4.1"$' SKILL.md
+          LC_ALL=C PYTHONUTF8=0 PYTHONCOERCECLOCALE=0 python3 tools/check.py
+          python3 tools/check.py
+          python3 tools/package.py
+          git diff --exit-code -- dist/context-organizer-v1.4.1.zip
+      - name: Publish the verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag=v1.4.1
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; no changes made."
+            exit 0
+          fi
+          existing="$(git ls-remote --tags origin "refs/tags/$tag" "refs/tags/$tag^{}")"
+          if [ -n "$existing" ]; then
+            echo "Tag already exists; refusing to publish without checking its target."
+            exit 1
+          fi
+          gh release create "$tag" dist/context-organizer-v1.4.1.zip \
+            --target "$GITHUB_SHA" --title "Context Organizer 1.4.1" \
+            --notes "UTF-8 без BOM, обязательная автоматическая проверка текстовых файлов после записи, переносимый валидатор и компактные схемы README в стиле AI Mindset. Структурные проверки и тесты кодировки пройдены; отдельные поведенческие испытания остаются самостоятельными."

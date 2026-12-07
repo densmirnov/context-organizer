@@ -2,9 +2,9 @@
 
 # Context Organizer
 
-**Версия 1.4.0 — интерактивный конструктор контекстного слоя.**
+**Версия 1.4.1 — интерактивный конструктор контекстного слоя.**
 
-[Скачать SKILL.md](https://raw.githubusercontent.com/densmirnov/context-organizer/main/SKILL.md) · [Скачать готовый ZIP](https://github.com/densmirnov/context-organizer/raw/refs/heads/main/dist/context-organizer-v1.4.0.zip) · [Учебный пример](assets/examples/reference-layer/00_START_HERE.md) · [Веб-конструктор AI Native](https://densmirnov.com/aim/contextlayer)
+[Скачать SKILL.md](https://raw.githubusercontent.com/densmirnov/context-organizer/main/SKILL.md) · [Скачать готовый ZIP](https://github.com/densmirnov/context-organizer/raw/refs/heads/main/dist/context-organizer-v1.4.1.zip) · [Учебный пример](assets/examples/reference-layer/00_START_HERE.md) · [Веб-конструктор AI Native](https://densmirnov.com/aim/contextlayer)
 
 Расскажите агенту, как вы выполняете знакомую работу. Он задаст несколько вопросов, извлечет правила и знания, предложит структуру и создаст наполненный контекстный слой. Его можно открыть в новой сессии и передать другому агенту.
 
@@ -13,16 +13,18 @@
 ## 1. Как это работает
 
 ```mermaid
-flowchart TD
-    A["01 · Интервью<br/>Знакомый рабочий процесс"] --> B["02 · Формализация<br/>Источники, правила, задачи, критерии"]
-    B --> C["03 · Проектирование<br/>Структура контекстного слоя"]
-    C --> D["04 · Генерация<br/>Наполненные файлы и инструкции"]
-    D --> E["05 · Проверка<br/>Отдельный разрешенный запуск"]
-    E --> F["06 · Использование и развитие<br/>Новые знания, задачи, правила, прогоны"]
-    F -. "Итеративное улучшение" .-> C
-    classDef signal fill:#DB303D,color:#fff,stroke:#DB303D
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"14px","primaryColor":"#FFFFFF","primaryTextColor":"#202124","primaryBorderColor":"#DADCE0","lineColor":"#9AA0A6","secondaryColor":"#FFFFFF","tertiaryColor":"#FFFFFF","edgeLabelBackground":"#FFFFFF"},"flowchart":{"nodeSpacing":16,"rankSpacing":22,"padding":8,"curve":"linear"}}}%%
+flowchart LR
+    A["01 Интервью"] --> B["02 Формализация"] --> C["03 Проектирование"]
+    C --> D["04 Создание"] --> E["05 Проверка"] --> F["06 Развитие"]
+    F -. "Улучшение" .-> C
+    classDef default fill:#FFFFFF,color:#202124,stroke:#DADCE0,stroke-width:1px
+    classDef signal fill:#FFFFFF,color:#DB303D,stroke:#DB303D,stroke-width:1.5px
+    linkStyle default stroke:#9AA0A6,stroke-width:1px
     class D signal
 ```
+
+Интервью выявляет задачу, источники и неявные правила; проектирование задает структуру, создание наполняет файлы, а проверка и развитие происходят на новых входах.
 
 Контекстный слой организует весь доступный контент так, чтобы для конкретной задачи можно было получить минимально достаточный контекст. Он не переобучает модель и не гарантирует одинаковый ответ.
 
@@ -38,7 +40,7 @@ flowchart TD
 
 Агент выяснит, что вы делаете, как делали это в прошлый раз, откуда берете данные, какие знаете правила, как определяете актуальность и как проверяете результат. Не передавайте сведения, запрещенные для вашей среды. Необязательно заранее готовить документы: неизвестное станет понятным следующим шагом.
 
-Если агент не может записывать файлы, он вернет их полное содержимое и точные пути. Сохраните самостоятельно.
+Все новые и измененные текстовые файлы записываются в UTF-8 без BOM. После записи агент автоматически перечитывает их в строгом UTF-8, проверяет читаемость и сверяет с подготовленным содержимым. Исходные материалы не перекодируются. Если агент не может записывать или проверять файлы, он сообщает об этом и возвращает полное содержимое и точные пути. Сохраните самостоятельно.
 
 ## 3. Что получится
 
@@ -75,16 +77,17 @@ context-layer/
 | 05-Runs | Реальные запросы, версии входов, ответы и проверки |
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"14px","primaryColor":"#FFFFFF","primaryTextColor":"#202124","primaryBorderColor":"#DADCE0","lineColor":"#9AA0A6","secondaryColor":"#FFFFFF","tertiaryColor":"#FFFFFF","edgeLabelBackground":"#FFFFFF"},"flowchart":{"nodeSpacing":16,"rankSpacing":22,"padding":8,"curve":"linear"}}}%%
 flowchart LR
-    H["00_START_HERE.md<br/>Человек"] --> T["04-Tasks<br/>Поручение"]
-    A["AGENTS.md<br/>Агент"] --> T
-    S["02-Sources<br/>Оригиналы"] --> P["03-Representations<br/>Проекции при необходимости"]
+    H["START / AGENTS"] --> T["04 Задача"]
+    S["02 Оригиналы"] --> P["03 Проекции"]
     S --> T
-    P --> T
-    K["01-Context<br/>Знания и правила"] --> T
-    T --> C["Минимально достаточный<br/>контекст задачи"]
-    C --> R["05-Runs<br/>Результат и проверка"]
-    classDef signal fill:#DB303D,color:#fff,stroke:#DB303D
+    P -.-> T
+    K["01 Знания и правила"] --> T
+    T --> C["Контекст задачи"] --> R["05 Запуск"]
+    classDef default fill:#FFFFFF,color:#202124,stroke:#DADCE0,stroke-width:1px
+    classDef signal fill:#FFFFFF,color:#DB303D,stroke:#DB303D,stroke-width:1.5px
+    linkStyle default stroke:#9AA0A6,stroke-width:1px
     class C signal
 ```
 
@@ -95,16 +98,16 @@ flowchart LR
 ## 4. Как слой развивается
 
 ```mermaid
-flowchart TD
-    S["Новый источник<br/>Документ или событие"] --> X["Извлечение знаний<br/>С сохранением основания"]
-    X --> P["Проекции<br/>Производные данные"]
-    X --> V["Проверка знаний<br/>Статус и актуальность"]
-    P --> U["Обновление слоя<br/>С сохранением истории"]
-    V --> U
-    U --> T["Новый запуск по действующей задаче"]
-    T --> R["Результат и проверка"]
-    R -. "Предложение улучшения, не автоматический канон" .-> V
-    classDef signal fill:#DB303D,color:#fff,stroke:#DB303D
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"14px","primaryColor":"#FFFFFF","primaryTextColor":"#202124","primaryBorderColor":"#DADCE0","lineColor":"#9AA0A6","secondaryColor":"#FFFFFF","tertiaryColor":"#FFFFFF","edgeLabelBackground":"#FFFFFF"},"flowchart":{"nodeSpacing":16,"rankSpacing":22,"padding":8,"curve":"linear"}}}%%
+flowchart LR
+    S["Новый источник"] --> X["Извлечение"]
+    X --> V["Проверка знаний"]
+    X -.-> P["Проекция"] -.-> V
+    V --> U["Обновление"] --> R["Запуск и проверка"]
+    R -. "Предложение" .-> V
+    classDef default fill:#FFFFFF,color:#202124,stroke:#DADCE0,stroke-width:1px
+    classDef signal fill:#FFFFFF,color:#DB303D,stroke:#DB303D,stroke-width:1.5px
+    linkStyle default stroke:#9AA0A6,stroke-width:1px
     class V signal
 ```
 
@@ -114,7 +117,7 @@ flowchart TD
 
 ## 5. Как установить скилл
 
-Для установки скачайте [готовый архив](https://github.com/densmirnov/context-organizer/raw/refs/heads/main/dist/context-organizer-v1.4.0.zip). Не используйте зеленую кнопку Code → Download ZIP как замену готовому архиву: GitHub добавляет к имени папки суффикс ветки, а для скилла имя папки должно быть `context-organizer`.
+Для установки скачайте [готовый архив](https://github.com/densmirnov/context-organizer/raw/refs/heads/main/dist/context-organizer-v1.4.1.zip). Не используйте зеленую кнопку Code → Download ZIP как замену готовому архиву: GitHub добавляет к имени папки суффикс ветки, а для скилла имя папки должно быть `context-organizer`.
 
 ### Claude в браузере
 
@@ -173,7 +176,7 @@ flowchart TD
 - [Диалог](references/dialogue.md), [контракт артефактов](references/artifact-contract.md), [сценарии](references/workflows.md).
 - [Шаблоны слоя](assets/templates/reference-layer/00_START_HERE.md), [задача](assets/templates/task-rule.md), [журнал](assets/templates/run-check.md).
 - [Учебный пример](assets/examples/reference-layer/00_START_HERE.md) и [сценарии проверки](references/checks.md).
-- [История версий](CHANGELOG.md).
+- [История версий](CHANGELOG.md) и [необязательная проверка UTF-8](assets/tools/verify_utf8.py).
 
 Для сопровождения репозитория: Python 3, без внешних зависимостей.
 
